@@ -1182,6 +1182,11 @@ body[data-view="program"] .main{padding-top:0}
 body[data-view="workout"] .v13-nav{display:none}
 body:not([data-view="workout"]) .main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 </style>
+<style id="v13-analysis">
+.acc-title .v13n{font:800 12px/1 var(--rd);color:var(--blue);margin-right:8px;letter-spacing:.04em}
+.acc-title{font-weight:900}
+.link-card{border:2px solid var(--line);border-radius:22px;box-shadow:none}
+</style>
 </head>
 <body>
 
@@ -3882,20 +3887,19 @@ function initStatCar() {
 function renderAnalysis(keep) {
   setTabState('analysis');
   const h = getHistory();
-  let html = `
-    ${renderTopStats(h)}
-
-    ${acc('部位ごとのセット数', '週間', `<div id="wkBox">${renderWeeklySets(h)}</div>`, true)}
-    ${acc('カレンダー', `<span id="calSub">${calYear}年${calMonth+1}月</span>`, `<div id="calBox">${renderCalendar(h)}</div>`, true)}
-    ${acc('筋肉の回復状況', '目安', renderRecovery(h), true)}
-
-    <div class="history-filter">
-      <div class="section-label">履歴<span style="font-weight:600;letter-spacing:0;color:var(--text-muted);margin-left:6px">左にスワイプで削除</span></div>
+  const n = k => `<span class="v13n">0${k}</span>`;
+  const histInner = `<div class="history-filter" style="margin-top:0">
       <select class="select" aria-label="履歴の絞り込み" onchange="histFilter=this.value;document.getElementById('histList').innerHTML=renderHistoryList(getHistory())">
         ${histOptions(h).map(([v, l]) => `<option value="${v}" ${histFilter === v ? 'selected' : ''}>${l}</option>`).join('')}
       </select>
     </div>
-    <div id="histList">${renderHistoryList(h)}</div>
+    <div id="histList">${renderHistoryList(h)}</div>`;
+  let html = `
+    ${acc(n(1) + 'カレンダー', `<span id="calSub">${calYear}年${calMonth+1}月</span>`, `<div id="calBox">${renderCalendar(h)}</div>`, true)}
+    ${acc(n(2) + '今月のまとめ', '通った日・ハイライト・種目ベスト', renderTopStats(h), false)}
+    ${acc(n(3) + '部位ごとのセット数', '週間', `<div id="wkBox">${renderWeeklySets(h)}</div>`, false)}
+    ${acc(n(4) + '筋肉の回復状況', '目安', renderRecovery(h), false)}
+    ${acc(n(5) + '履歴', '左にスワイプで削除', histInner, false)}
 
     <button class="link-card" onclick="renderSettings()">
       <span class="t">設定<small>トレーニングスタイル・重量の刻み・バックアップ</small></span><span class="arr">›</span>

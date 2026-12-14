@@ -1,4 +1,4 @@
-const CACHE = 'gymlog-v32';
+const CACHE = 'gymlog-v33';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {

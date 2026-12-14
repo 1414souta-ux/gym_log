@@ -1210,12 +1210,16 @@ body:not([data-view="workout"]) .main{padding-bottom:calc(110px + env(safe-area-
 .v13rest button{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--surf2);color:var(--blue);font:900 20px/1 var(--rd,var(--f));cursor:pointer}
 .v13rest button:active{transform:scale(.96)}
 </style>
+<style id="v13-homelink">
+.v13home{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v13home:active{opacity:.6}
+</style>
 </head>
 <body>
 
 <div class="header">
   <button class="icon-btn" id="burgerBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="drawer" onclick="toggleDrawer()"><span class="burger"><i></i><i></i><i></i></span></button>
-  <div class="brand"><div class="header-logo">GYM LOG</div><span class="store-chip">ANYTIME FITNESS 二子玉川</span></div>
+  <div class="brand v13home" role="button" tabindex="0" aria-label="ホームに戻る" onclick="v13Home()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();v13Home()}"><div class="header-logo">GYM LOG</div><span class="store-chip">ANYTIME FITNESS 二子玉川</span></div>
   <div class="header-date" id="headerDate"></div>
 </div>
 
@@ -2291,7 +2295,7 @@ function renderDrawer() {
   const item = (label, mark, fn, cur) => `<button class="drawer-item${cur ? ' current' : ''}" style="--i:${n++}" onclick="drawerGo(()=>{${fn}})"><span class="di">${mark}</span>${label}</button>`;
   d.innerHTML = `
     <div class="drawer-head">
-      <div class="brand"><div class="header-logo">GYM LOG</div><span class="store-chip">ANYTIME FITNESS 二子玉川</span></div>
+      <div class="brand v13home" role="button" tabindex="0" aria-label="ホームに戻る" onclick="v13Home()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();v13Home()}"><div class="header-logo">GYM LOG</div><span class="store-chip">ANYTIME FITNESS 二子玉川</span></div>
       <button class="icon-btn" aria-label="メニューを閉じる" onclick="toggleDrawer(false)"><span class="burger" style="transform:scale(.9)"><i style="top:6px;transform:rotate(45deg)"></i><i style="opacity:0"></i><i style="top:6px;transform:rotate(-45deg)"></i></span></button>
     </div>
     ${item('プログラム', 'P', "showTab('program')", currentView === 'program' || currentView === 'workout')}
@@ -2404,7 +2408,7 @@ function renderProgramList(keep) {
   mount(`<div class="v13" id="v-today">
   <header class="hero">
     <div class="htop"><button class="ib" aria-label="メニューを開く" onclick="toggleDrawer()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="tt"><b>GYM LOG</b><small>ANYTIME FITNESS 二子玉川</small></div>
+    <div class="tt v13home" role="button" tabindex="0" aria-label="ホームに戻る" onclick="v13Home()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();v13Home()}"><b>GYM LOG</b><small>ANYTIME FITNESS 二子玉川</small></div>
     <button class="ib" aria-label="設定" onclick="renderSettings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg></button></div>
     <div class="hero-in">
       <div class="hero-t"><h1><span>今日は</span><b>${esc(progLabel(nextDay))}</b></h1></div>
@@ -2483,6 +2487,12 @@ function v13RestSheet() {
   const opts = [[60, '60秒'], [90, '90秒'], [120, '2分'], [180, '3分']];
   v13Sheet('休憩タイマー', '押すとすぐにカウントが始まります', `<div class="v13rest">${opts.map(([sec, l]) => `<button onclick="closePicker();startTimer(${sec})">${l}</button>`).join('')}</div>
     ${timerInterval ? `<button class="v13sh-more" onclick="closePicker();stopTimer()">タイマーを止める</button>` : ''}`);
+}
+// ── v13 ロゴでホームへ。トレーニング中なら途中の分は取っておき、ホームの「続きから」で戻れる ──
+function v13Home() {
+  if (document.body.classList.contains('drawer-open')) toggleDrawer(false);
+  if (document.querySelector('#pickerModal .picker-overlay')) closePicker();
+  renderProgramList();
 }
 // ── v13 ホームの部品 ──
 let v13Sel = 0;

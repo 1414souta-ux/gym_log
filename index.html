@@ -1194,6 +1194,21 @@ body:not([data-view="workout"]) .main{padding-bottom:calc(110px + env(safe-area-
 .btn-next:active{transform:scale(.95)}
 .v13dock:has(.btn-finish.all-done) .btn-next{display:none}
 </style>
+<style id="v13-tools">
+.v13tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.v13tools button{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--surf2);font:900 12px/1.2 var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--blue);padding:6px;cursor:pointer}
+.v13tools button:active{transform:scale(.96)}
+.v13tools svg,.v13sheet svg.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v13sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.v13sh-title{font:900 16px/1.3 var(--f);color:var(--navy);flex:1}
+.v13sh-sub{font-size:12px;color:var(--text-muted);margin-bottom:12px}
+.v13sheet .alt-list{margin-top:4px}
+.v13sh-empty{padding:14px 0;color:var(--text-muted);font-size:13px}
+.v13sh-more{display:block;width:100%;margin-top:14px;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--navy);font:800 13px/1 var(--f);cursor:pointer}
+.v13rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.v13rest button{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--surf2);color:var(--blue);font:900 20px/1 var(--rd,var(--f));cursor:pointer}
+.v13rest button:active{transform:scale(.96)}
+</style>
 </head>
 <body>
 
@@ -2427,6 +2442,47 @@ function v13Next() {
   if (expandedId !== k) toggleCard(k);
   else { const el = document.getElementById('card-' + k); if (el) el.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); }
 }
+// ── v13 トレーニング中の道具（フォーム・混んでたら・休憩）──
+const V13IC = {
+  form: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v7M8 10h8M12 14l-3 6M12 14l3 6"/></svg>',
+  alt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
+  rest: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>'
+};
+function v13Sheet(title, sub, body) {
+  mountSheet(`<div class="picker-overlay" onclick="if(event.target===this)closePicker()"><div class="picker-sheet v13sheet">
+    <div class="v13sh-head"><div class="v13sh-title">${title}</div><button class="btn-back" onclick="closePicker()">閉じる</button></div>
+    ${sub ? `<div class="v13sh-sub">${sub}</div>` : ''}${body}</div></div>`);
+}
+function v13FormSheet(exId) {
+  const ex = EX_DB[exId]; if (!ex) return;
+  const visual = (typeof PHOTOS !== 'undefined' && PHOTOS[exId])
+    ? `<div class="photo-flip"><img src="${PHOTOS[exId][0]}" alt=""><img class="flip-top" src="${PHOTOS[exId][1]}" alt=""><div class="flip-caption">開始 ⇄ 終了</div></div>`
+    : `<div class="anim-box">${animSVG(ex.anim)}</div>`;
+  v13Sheet(ex.name, 'フォームの解説', `${visual}
+    <div class="guide-grid">
+      <div class="guide-item guide-prep"><div class="guide-item-label">準備</div><div class="guide-item-text">${ex.guide.prep}</div></div>
+      <div class="guide-item guide-motion"><div class="guide-item-label">動作</div><div class="guide-item-text">${ex.guide.motion}</div></div>
+      <div class="guide-item guide-breath"><div class="guide-item-label">呼吸</div><div class="guide-item-text">${ex.guide.breath}</div></div>
+    </div>
+    ${ex.video ? `<a class="video-link" href="${ex.video}" target="_blank" rel="noopener">▶ フォーム解説動画を見る</a>` : ''}`);
+}
+function v13AltSheet(key) {
+  const s = sessionState[key]; if (!s) return;
+  const exId = s.exId;
+  if (s.done) { showToast('完了した種目は入れ替えできません'); return; }
+  const inList = new Set(sessionExList.map(e => e[0]).concat(sessionExList.map(e => e[5]).filter(Boolean)));
+  const alts = altsFor(exId, inList);
+  const list = alts.length
+    ? `<div class="alt-list">${alts.map(id => `<button class="alt-chip${isRec(id) ? ' rec' : ''}" onclick="closePicker();swapToday('${key}','${id}')"><span class="eq">${equipOf(id)}${isRec(id) ? '・おすすめ' : ''}</span>${EX_DB[id].name}</button>`).join('')}</div>`
+    : `<div class="v13sh-empty">同じ部位の代わりが見つかりませんでした</div>`;
+  v13Sheet('混んでいたら代わりに', `「${EX_DB[exId].name}」を今日だけ入れ替え。メニューはそのまま`, `${list}
+    <button class="v13sh-more" onclick="openPicker('replace','${exId}')">ほかの種目から選ぶ</button>`);
+}
+function v13RestSheet() {
+  const opts = [[60, '60秒'], [90, '90秒'], [120, '2分'], [180, '3分']];
+  v13Sheet('休憩タイマー', '押すとすぐにカウントが始まります', `<div class="v13rest">${opts.map(([sec, l]) => `<button onclick="closePicker();startTimer(${sec})">${l}</button>`).join('')}</div>
+    ${timerInterval ? `<button class="v13sh-more" onclick="closePicker();stopTimer()">タイマーを止める</button>` : ''}`);
+}
 // ── v13 ホームの部品 ──
 let v13Sel = 0;
 function v13Start() { openProgram(liveSession ? liveSession.pid : getNextMainDay()); }
@@ -2925,27 +2981,17 @@ function renderExerciseCard([exId, defSets, defReps, defW, custom, origId], i) {
     const prevLine = lastRec
       ? `<div class="sets-prev">前回（${+lastRec.date.slice(5, 7)}/${+lastRec.date.slice(8)}）　<b>${lastRec.e.weights.map((w, k) => `${wLabel(exId, w).replace('kg', '')}×${Array.isArray(lastRec.e.reps) ? lastRec.e.reps[k] : lastRec.e.reps}`).join('　')}</b></div>`
       : `<div class="sets-prev">${s.converted ? 'この店舗ではまだ記録がありません。重さは目安です' : ''}</div>`;
-    const formOpen = (() => { try { return localStorage.getItem('gymlog_form_open') === '1'; } catch (e) { return false; } })();
     detail = `<div class="exercise-detail">
       ${swapNote}
       ${prevLine}
       <div id="sets-${key}">${setsInner(key)}</div>
       <button class="btn-done" onclick="markDone('${key}')">${isDone ? '完了済み' : 'この種目を完了'}</button>
       ${isDone ? `<button class="btn-undone" onclick="markUndone('${key}')">取り消し</button>` : ''}
-      ${setupHtml}${altHtml}
-      <div class="acc-wrap form-acc${formOpen ? ' open' : ''}">
-        <button class="acc-head" aria-expanded="${formOpen}" onclick="toggleAcc(this);try{localStorage.setItem('gymlog_form_open',this.closest('.acc-wrap').classList.contains('open')?'1':'0')}catch(e){}">
-          <span class="acc-title">フォームの解説</span><span class="acc-sub">写真・手順・動画</span>${chev()}
-        </button>
-        <div class="acc"><div class="acc-inner">
-          ${visual}
-          <div class="guide-grid">
-            <div class="guide-item guide-prep"><div class="guide-item-label">準備</div><div class="guide-item-text">${ex.guide.prep}</div></div>
-            <div class="guide-item guide-motion"><div class="guide-item-label">動作</div><div class="guide-item-text">${ex.guide.motion}</div></div>
-            <div class="guide-item guide-breath"><div class="guide-item-label">呼吸</div><div class="guide-item-text">${ex.guide.breath}</div></div>
-          </div>
-          <a class="video-link" href="${ex.video}" target="_blank" rel="noopener">▶ フォーム解説動画を見る</a>
-        </div></div>
+      ${setupHtml}
+      <div class="v13tools">
+        <button onclick="v13FormSheet('${exId}')">${V13IC.form}フォーム</button>
+        <button onclick="v13AltSheet('${key}')">${V13IC.alt}混んでたら</button>
+        <button onclick="v13RestSheet()">${V13IC.rest}休憩</button>
       </div>
       <div class="ex-ctrl-row">
         <button class="ex-ctrl-btn" onclick="openPicker('replace','${exId}')">⇄入替</button>

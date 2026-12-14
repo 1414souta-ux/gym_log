@@ -1202,7 +1202,8 @@ body:not([data-view="workout"]) .main{padding-bottom:calc(110px + env(safe-area-
 .v13sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
 .v13sh-title{font:900 16px/1.3 var(--f);color:var(--navy);flex:1}
 .v13sh-sub{font-size:12px;color:var(--text-muted);margin-bottom:12px}
-.v13sheet .alt-list{margin-top:4px}
+.v13sheet .alt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible;margin:4px 0 0;padding:0}
+.v13sheet .alt-chip{min-height:58px;justify-content:center}
 .v13sh-empty{padding:14px 0;color:var(--text-muted);font-size:13px}
 .v13sh-more{display:block;width:100%;margin-top:14px;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--navy);font:800 13px/1 var(--f);cursor:pointer}
 .v13rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}

@@ -1187,6 +1187,13 @@ body:not([data-view="workout"]) .main{padding-bottom:calc(110px + env(safe-area-
 .acc-title{font-weight:900}
 .link-card{border:2px solid var(--line);border-radius:22px;box-shadow:none}
 </style>
+<style id="v13-workout">
+.v13dock{display:flex;gap:8px;max-width:640px;margin:0 auto}
+.v13dock .btn-finish{flex:1;width:auto;min-width:0}
+.btn-next{flex:none;min-height:54px;padding:0 22px;border-radius:28px;border:2px solid var(--navy);background:var(--surf);color:var(--navy);font:900 15px/1 var(--f);letter-spacing:.08em;cursor:pointer}
+.btn-next:active{transform:scale(.95)}
+.v13dock:has(.btn-finish.all-done) .btn-next{display:none}
+</style>
 </head>
 <body>
 
@@ -1210,7 +1217,7 @@ body:not([data-view="workout"]) .main{padding-bottom:calc(110px + env(safe-area-
 <div class="main" id="mainContent"></div>
 
 <div class="bottom-bar" id="bottomBar">
-  <button class="btn-finish" id="btnFinish" onclick="finishWorkout()">トレーニング完了</button>
+  <div class="v13dock"><button class="btn-next" id="btnNext" onclick="v13Next()" aria-label="次の種目へ">次へ</button><button class="btn-finish" id="btnFinish" onclick="finishWorkout()">トレーニング完了</button></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2412,6 +2419,13 @@ function renderProgramList(keep) {
   <h2 class="sx"><i>（04）</i>部位別プログラム<em>Parts</em></h2>
   <div class="parts">${PART_PROGRAMS.map(pid => { const pp = PROGRAMS[pid]; return `<button class="part" onclick="openProgram('${pid}')"><span class="ltr" aria-hidden="true">${esc(pp.name.slice(0,1))}</span><span><b>${esc(pp.name)}</b><small>${getSessionExList(pid).length}種目</small></span></button>`; }).join('')}</div>
   </div>`, keep === true);
+}
+// ── v13 トレーニング中の「次へ」：まだ終わっていない最初の種目を開く ──
+function v13Next() {
+  const k = sessionExList.map(([id]) => currentProgram + '_' + id).find(k => !sessionState[k]?.done);
+  if (!k) { showToast('すべての種目が完了しています'); return; }
+  if (expandedId !== k) toggleCard(k);
+  else { const el = document.getElementById('card-' + k); if (el) el.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); }
 }
 // ── v13 ホームの部品 ──
 let v13Sel = 0;

@@ -496,6 +496,7 @@
     @keyframes pressV { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
     @keyframes pullDown { 0%,100% { transform: translateY(0); } 50% { transform: translateY(20px); } }
     @keyframes rowPull { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-20px); } }
+    @keyframes inclineCurlRot { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-125deg); } }
     @keyframes curlRot { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-75deg); } }
     @keyframes pushRot { 0%,100% { transform: rotate(-70deg); } 50% { transform: rotate(0deg); } }
     @keyframes raiseRot { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-80deg); } }
@@ -1485,6 +1486,11 @@ const EX_DB = {
     guide:{ prep:"ダンベルを体の横に持ち、肘を体側に固定。",
       motion:"力こぶで巻き上げ、手のひらを上に向けながら上げる。交互でもOK。",
       breath:"上げるときに吐く、下ろすときに吸う。" } },
+  incline_curl: { name:"インクラインダンベルカール", machine:"ダンベル＋アジャスタブルベンチ", muscles:["biceps"], anim:'inclineCurl',
+    video:ytSearch("インクラインダンベルカール やり方 フォーム"),
+    guide:{ prep:"ベンチを45〜60度に起こし、背中と頭をつけて座る。手のひらを前に向けてダンベルを持ち、腕を真下に垂らす。",
+      motion:"肘を体より後ろに残したまま巻き上げる。肘を前に出さない。下ろすときは2〜3秒かけて、二頭筋が伸びるまで。普通のダンベルカールより軽めの重さで。",
+      breath:"上げるときに吐く、下ろすときに吸う。" } },
   conc_curl: { name:"コンセントレーションカール", machine:"ダンベル＋ベンチ", muscles:["biceps"], anim:'curl',
     video:ytSearch("コンセントレーションカール やり方 フォーム"),
     guide:{ prep:"ベンチに座り、肘を内ももに当てて固定。",
@@ -1899,7 +1905,7 @@ function getMainCards() {
 }
 const LEVEL_PROGRAMS = ['fullbody','ppl_push','ppl_pull','ppl_legs','strength'];
 const PART_PROGRAMS = ['chest','back','shoulders','arms','legs','abs'];
-const LIB_DEFAULTS = {"chest_press":[3,12,25],"incline_press":[3,12,20],"incline_smith":[3,10,20],"rear_delt_fly":[3,15,19],"shoulder_press":[3,12,17],"side_raise":[2,15,4],"cable_pushdown":[3,15,18],"leg_press":[4,12,50],"leg_ext":[3,15,25],"leg_curl":[3,15,25],"glute_drive":[3,15,20],"adductor":[2,15,20],"abductor":[2,15,20],"lat_pulldown":[4,12,30],"seated_row":[3,12,25],"arm_curl":[3,15,10],"rotary_torso":[2,15,15],"abdominal":[3,15,15],"cable_fly":[3,15,10],"dumbbell_fly":[3,15,6],"plate_row":[3,12,20],"vertical_traction":[3,12,20],"rear_raise":[3,15,4],"hammer_curl":[3,12,6],"lower_back":[2,15,20],"leg_raise":[3,12,0],"squat":[3,10,30],"smith_squat":[3,10,30],"bench_press":[3,10,30],"smith_bench":[3,10,30],"db_bench":[3,10,10],"incline_db_press":[3,10,8],"pushup":[3,15,0],"deadlift":[3,8,40],"rdl":[3,10,30],"bent_row":[3,10,20],"one_arm_row":[3,10,12],"pull_up":[3,8,0],"straight_arm_pd":[3,12,15],"face_pull":[3,15,12],"cable_side_raise":[3,15,2.5],"cable_rear_delt_fly":[3,15,2.5],"shrug":[3,12,16],"ohp":[3,10,20],"db_shoulder_press":[3,10,8],"front_raise":[3,15,4],"db_curl":[3,12,8],"conc_curl":[3,12,6],"overhead_ext":[3,12,8],"arm_ext_machine":[3,15,15],"cable_curl":[3,12,12],"lunge":[3,12,8],"goblet_squat":[3,12,12],"bulgarian":[3,10,6],"calf_press":[3,15,40],"plank":[3,30,0],"crunch":[3,15,0],"russian_twist":[3,20,0],"cable_crunch":[3,15,25],"cable_chest_press":[3,12,15],"cable_overhead_ext":[3,12,15],"straight_arm_pd2":[3,12,15],"db_squat":[3,12,10],"db_step_up":[3,10,8],"db_floor_press":[3,10,10],"db_incline_row":[3,10,10],"zottman_curl":[3,12,6],"cross_hammer_curl":[3,12,6],"lying_triceps_press":[3,12,8],"db_calf_raise":[3,15,10],"db_rear_lunge":[3,10,8],"rev_bent_row":[3,10,20],"cable_fly_low":[3,15,10],"cable_fly_high":[3,15,10],"pec_fly":[3,12,30],"decline_press":[3,10,20],"plate_shoulder":[3,10,20],"plate_seated_row":[3,12,20],"lf_low_row":[3,12,30],"plate_lateral":[3,15,10],"dips_assist":[3,10,0],"leg_press_45":[4,12,60]};
+const LIB_DEFAULTS = {"chest_press":[3,12,25],"incline_press":[3,12,20],"incline_smith":[3,10,20],"rear_delt_fly":[3,15,19],"shoulder_press":[3,12,17],"side_raise":[2,15,4],"cable_pushdown":[3,15,18],"leg_press":[4,12,50],"leg_ext":[3,15,25],"leg_curl":[3,15,25],"glute_drive":[3,15,20],"adductor":[2,15,20],"abductor":[2,15,20],"lat_pulldown":[4,12,30],"seated_row":[3,12,25],"arm_curl":[3,15,10],"rotary_torso":[2,15,15],"abdominal":[3,15,15],"cable_fly":[3,15,10],"dumbbell_fly":[3,15,6],"plate_row":[3,12,20],"vertical_traction":[3,12,20],"rear_raise":[3,15,4],"hammer_curl":[3,12,6],"lower_back":[2,15,20],"leg_raise":[3,12,0],"squat":[3,10,30],"smith_squat":[3,10,30],"bench_press":[3,10,30],"smith_bench":[3,10,30],"db_bench":[3,10,10],"incline_db_press":[3,10,8],"pushup":[3,15,0],"deadlift":[3,8,40],"rdl":[3,10,30],"bent_row":[3,10,20],"one_arm_row":[3,10,12],"pull_up":[3,8,0],"straight_arm_pd":[3,12,15],"face_pull":[3,15,12],"cable_side_raise":[3,15,2.5],"cable_rear_delt_fly":[3,15,2.5],"shrug":[3,12,16],"ohp":[3,10,20],"db_shoulder_press":[3,10,8],"front_raise":[3,15,4],"db_curl":[3,12,8],"incline_curl":[3,12,6],"conc_curl":[3,12,6],"overhead_ext":[3,12,8],"arm_ext_machine":[3,15,15],"cable_curl":[3,12,12],"lunge":[3,12,8],"goblet_squat":[3,12,12],"bulgarian":[3,10,6],"calf_press":[3,15,40],"plank":[3,30,0],"crunch":[3,15,0],"russian_twist":[3,20,0],"cable_crunch":[3,15,25],"cable_chest_press":[3,12,15],"cable_overhead_ext":[3,12,15],"straight_arm_pd2":[3,12,15],"db_squat":[3,12,10],"db_step_up":[3,10,8],"db_floor_press":[3,10,10],"db_incline_row":[3,10,10],"zottman_curl":[3,12,6],"cross_hammer_curl":[3,12,6],"lying_triceps_press":[3,12,8],"db_calf_raise":[3,15,10],"db_rear_lunge":[3,10,8],"rev_bent_row":[3,10,20],"cable_fly_low":[3,15,10],"cable_fly_high":[3,15,10],"pec_fly":[3,12,30],"decline_press":[3,10,20],"plate_shoulder":[3,10,20],"plate_seated_row":[3,12,20],"lf_low_row":[3,12,30],"plate_lateral":[3,15,10],"dips_assist":[3,10,0],"leg_press_45":[4,12,60]};
 
 // 筋肉グループ（回復状況表示用）
 const MUSCLES = {
@@ -1946,7 +1952,7 @@ const EX_TARGET = {
   ohp:['delt_front','triceps'], front_raise:['delt_front'],
   side_raise:['delt_side'], cable_side_raise:['delt_side'], plate_lateral:['delt_side'],
   rear_raise:['delt_rear'], cable_rear_delt_fly:['delt_rear'], rear_delt_fly:['delt_rear'],
-  arm_curl:['biceps'], db_curl:['biceps'], conc_curl:['biceps'], cable_curl:['biceps'],
+  arm_curl:['biceps'], db_curl:['biceps'], incline_curl:['biceps'], conc_curl:['biceps'], cable_curl:['biceps'],
   hammer_curl:['brachialis','biceps'], zottman_curl:['brachialis','biceps'], cross_hammer_curl:['brachialis','biceps'],
   cable_pushdown:['triceps'], arm_ext_machine:['triceps'], cable_overhead_ext:['triceps'], overhead_ext:['triceps'], lying_triceps_press:['triceps'],
   dips_assist:['triceps','chest_lower'],
@@ -2039,6 +2045,19 @@ function animSVG(type) {
       <g class="anim-part" style="animation-name:curlRot;transform-origin:62px 56px">
         <line x1="62" y1="56" x2="86" y2="58" stroke="#1478D4" stroke-width="5" stroke-linecap="round"/>
         <circle cx="88" cy="58" r="7" fill="#F2C500"/>
+      </g>`);
+    case 'inclineCurl': return wrap(`
+      <line x1="30" y1="26" x2="56" y2="68" stroke="#C9D7E6" stroke-width="6" stroke-linecap="round"/>
+      <line x1="56" y1="69" x2="80" y2="69" stroke="#C9D7E6" stroke-width="6" stroke-linecap="round"/>
+      <line x1="60" y1="72" x2="60" y2="93" stroke="#C9D7E6" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="41" cy="22" r="7" fill="#5DA2E3"/>
+      <line x1="45" y1="32" x2="63" y2="61" stroke="#5DA2E3" stroke-width="5" stroke-linecap="round"/>
+      <line x1="63" y1="61" x2="86" y2="61" stroke="#5DA2E3" stroke-width="5" stroke-linecap="round"/>
+      <line x1="86" y1="61" x2="88" y2="91" stroke="#5DA2E3" stroke-width="5" stroke-linecap="round"/>
+      <line x1="47" y1="36" x2="45" y2="57" stroke="#1478D4" stroke-width="5" stroke-linecap="round"/>
+      <g class="anim-part" style="animation-name:inclineCurlRot;transform-origin:45px 57px">
+        <line x1="45" y1="57" x2="45" y2="78" stroke="#1478D4" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="45" cy="81" r="6" fill="#F2C500"/>
       </g>`);
     case 'pushdown': return wrap(`${seat}${bodySeated}
       <line x1="52" y1="40" x2="60" y2="54" stroke="#5DA2E3" stroke-width="5" stroke-linecap="round"/>
